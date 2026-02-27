@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Media Interaktif MPLB - Lina Marwati, S.Pd.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #0d9488;
+            --primary-bg: #f0fdfa;
+            --accent: #f59e0b;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+            margin: 0; padding: 0;
+        }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background: #0f172a;
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #app-container {
+            width: 100%;
+            height: 100%;
+            background: #f8fafc;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            min-height: 60px;
+            height: 8vh;
+            background: var(--white);
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .home-icon-btn {
+            background: var(--primary-bg);
+            color: var(--primary);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 1px solid #ccf2f4;
+            transition: 0.2s;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .home-icon-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        header h1 {
+            font-family: 'Poppins';
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .slide-stage {
+            flex: 1;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: #f8fafc;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            min-height: 100%;
+            padding: 25px 5% 100px 5%;
+            display: none;
+            flex-direction: column;
+            animation: slideEnter 0.4s ease-out both;
+        }
+
+        .slide.active { display: flex; }
+
+        @keyframes slideEnter {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .slide-title {
+            font-family: 'Poppins';
+            font-size: clamp(1.4rem, 4vh, 1.8rem);
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 15px;
+            border-left: 6px solid var(--accent);
+            padding-left: 15px;
+            line-height: 1.2;
+        }
+
+        .menu-grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            width: 100%;
+        }
+
+        .interactive-box {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        .interactive-box:hover, .interactive-box:active {
+            border-color: var(--primary);
+            background: var(--primary-bg);
+            transform: translateY(-2px);
+        }
+
+        .box-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .box-header i { font-size: 1.5rem; color: var(--primary); }
+        .box-header h3 { font-family: 'Poppins'; font-size: 1rem; }
+
+        .short-desc {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+
+        .hint-click {
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-weight: bold;
+            margin-top: 10px;
+            display: block;
+        }
+
+        /* Modal */
+        #modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: var(--white);
+            width: 100%;
+            max-width: 550px;
+            max-height: 85vh;
+            border-radius: 16px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+
+        .modal-inner { padding: 25px; overflow-y: auto; }
+        #modal-header { color: var(--primary); font-family: 'Poppins'; font-size: 1.3rem; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+        #modal-desc { font-size: 0.95rem; line-height: 1.6; color: var(--text-main); }
+        .example-tag { background: #f1f5f9; border-left: 4px solid var(--accent); padding: 12px; margin-top: 15px; font-style: italic; font-size: 0.9rem; border-radius: 4px; }
+        .close-modal { position: absolute; top: 12px; right: 15px; font-size: 1.8rem; cursor: pointer; color: var(--text-light); z-index: 10; }
+
+        /* Footer & Navigation */
+        footer {
+            min-height: 90px;
+            background: var(--white);
+            border-top: 2px solid #e2e8f0;
+            padding: 10px 5%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-controls {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 8px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.75rem;
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .btn-prev { background: #f1f5f9; color: var(--text-main); }
+        .btn-home { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; display: none; }
+        .btn-next { background: var(--primary); color: white; }
+        .btn:active { transform: scale(0.95); opacity: 0.9; }
+
+        .info-row {
+            display: flex;
+            width: 100%;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.7rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .welcome-hero {
+            flex: 1; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center;
+        }
+
+        .welcome-hero h1 { font-size: 2rem; color: var(--primary); margin-bottom: 10px; }
+        
+        .pulse-btn {
+            background: var(--accent);
+            color: white; padding: 18px 45px;
+            border-radius: 50px; font-size: 1.1rem;
+            font-weight: 800; border: none; cursor: pointer;
+            margin-top: 25px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .list-materi {
+            background: white; border-radius: 12px; padding: 15px; margin-top: 10px; border: 1px solid #e2e8f0;
+        }
+        .list-materi li { margin-bottom: 8px; font-size: 0.9rem; line-height: 1.4; color: var(--text-main); }
+
+        @media (max-width: 480px) {
+            .btn span { display: none; }
+            header h1 { font-size: 0.75rem; }
+            .header-info-sub { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header>
+            <div class="header-left">
+                <div class="home-icon-btn" id="header-home" onclick="goToSlide(0)" title="Kembali ke Beranda">
+                    <i class="fa-solid fa-house"></i>
+                </div>
+                <h1>Lina Marwati, S.Pd.</h1>
+            </div>
+            <div class="header-info-sub" style="font-weight: 800; color: var(--primary); font-size: 0.7rem; text-align: right;">IPAS - MPLB<br><span style="font-weight: 400; color: #64748b;">Interaksi Sosial</span></div>
+        </header>
+
+        <main class="slide-stage" id="slide-stage">
+            <!-- SLIDE 1: HOME -->
+            <div class="slide active">
+                <div class="welcome-hero">
+                    <i class="fa-solid fa-briefcase" style="font-size: 3rem; color: var(--primary); margin-bottom: 20px;"></i>
+                    <h1 style="line-height: 1.2;">Interaksi Sosial & Komunikasi Bisnis</h1>
+                    <p style="color: var(--text-light); max-width: 80%; font-size: 0.9rem;">E-Module Lengkap (17 Slide) Manajemen Perkantoran dan Layanan Bisnis (MPLB)</p>
+                    <button class="pulse-btn" onclick="nextSlide()">MULAI BELAJAR <i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <!-- SLIDE 2: PENGERTIAN -->
+            <div class="slide">
+                <h2 class="slide-title">1. Hakikat Interaksi</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Definisi Ahli', 'Menurut Gillin, interaksi sosial adalah hubungan-hubungan sosial yang dinamis yang menyangkut hubungan antara individu, antara kelompok, maupun antara individu dengan kelompok.', 'Diterapkan dalam kantor: saat manajer memberikan instruksi kerja kepada stafnya.')">
+                        <div class="box-header"><i class="fa-solid fa-book"></i><h3>Pengertian</h3></div>
+                        <p class="short-desc">Hubungan timbal balik yang dinamis antar manusia.</p>
+                        <span class="hint-click">Klik untuk detail →</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: SYARAT 1 -->
+            <div class="slide">
+                <h2 class="slide-title">2. Syarat: Kontak Sosial</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Kontak Primer', 'Kontak yang terjadi secara langsung atau bertatap muka.', 'Contoh: Berjabat tangan dengan klien saat meeting.')">
+                        <div class="box-header"><i class="fa-solid fa-users-viewfinder"></i><h3>Kontak Primer</h3></div>
+                        <p class="short-desc">Interaksi langsung tatap muka.</p>
+                    </div>
+                    <div class="interactive-box" onclick="openModal('Kontak Sekunder', 'Kontak yang terjadi melalui media atau perantara.', 'Contoh: Mengirim email penawaran atau menelepon pelanggan.')">
+                        <div class="box-header"><i class="fa-solid fa-mobile-screen"></i><h3>Kontak Sekunder</h3></div>
+                        <p class="short-desc">Interaksi melalui perantara (Digital/Alat).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4: SYARAT 2 -->
+            <div class="slide">
+                <h2 class="slide-title">3. Syarat: Komunikasi</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Unsur Komunikasi', 'Komunikasi membutuhkan Komunikator (pengirim), Komunikan (penerima), Pesan, Media, dan Efek (feedback).', 'Dalam MPLB, pesan harus jelas agar tidak terjadi miskomunikasi operasional.')">
+                        <div class="box-header"><i class="fa-solid fa-comments"></i><h3>Penyampaian Pesan</h3></div>
+                        <p class="short-desc">Proses pemberian tafsiran pada perilaku orang lain.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5: FAKTOR PENDORONG (1) -->
+            <div class="slide">
+                <h2 class="slide-title">4. Faktor: Imitasi & Sugesti</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Imitasi', 'Tindakan meniru orang lain secara penampilan atau perilaku.', 'Contoh: Karyawan baru meniru cara berpakaian senior yang rapi.')">
+                        <div class="box-header"><i class="fa-solid fa-copy"></i><h3>Imitasi</h3></div>
+                        <p class="short-desc">Meniru perilaku atau gaya orang lain.</p>
+                    </div>
+                    <div class="interactive-box" onclick="openModal('Sugesti', 'Pengaruh atau pandangan yang diberikan seseorang dan diterima tanpa berpikir kritis.', 'Contoh: Terpengaruh oleh kata-kata motivator bisnis untuk sukses.')">
+                        <div class="box-header"><i class="fa-solid fa-bolt"></i><h3>Sugesti</h3></div>
+                        <p class="short-desc">Pengaruh pandangan atau pendapat.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 6: FAKTOR PENDORONG (2) -->
+            <div class="slide">
+                <h2 class="slide-title">5. Faktor: Identifikasi & Simpati</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Identifikasi', 'Kecenderungan untuk menjadi sama dengan orang lain (lebih dalam dari imitasi).', 'Contoh: Menjadikan tokoh pengusaha sukses sebagai idola dan mengikuti seluruh filosofi hidupnya.')">
+                        <div class="box-header"><i class="fa-solid fa-fingerprint"></i><h3>Identifikasi</h3></div>
+                        <p class="short-desc">Keinginan menjadi identik dengan idola.</p>
+                    </div>
+                    <div class="interactive-box" onclick="openModal('Simpati', 'Perasaan tertarik kepada orang lain dan seolah merasakan apa yang mereka rasakan.', 'Contoh: Memberikan ucapan selamat kepada rekan kerja yang naik jabatan.')">
+                        <div class="box-header"><i class="fa-solid fa-heart"></i><h3>Simpati</h3></div>
+                        <p class="short-desc">Rasa tertarik dan peduli pada sesama.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 7: BENTUK ASOSIATIF (1) -->
+            <div class="slide">
+                <h2 class="slide-title">6. Asosiatif: Kerja Sama</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Kooperasi', 'Usaha bersama antarindividu atau kelompok untuk mencapai tujuan bersama.', 'Contoh: Tim divisi pemasaran bekerja sama mencapai target penjualan tahunan.')">
+                        <div class="box-header"><i class="fa-solid fa-handshake-angle"></i><h3>Kerja Sama</h3></div>
+                        <p class="short-desc">Bahu-membahu mencapai tujuan organisasi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 8: BENTUK ASOSIATIF (2) -->
+            <div class="slide">
+                <h2 class="slide-title">7. Asosiatif: Akomodasi</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Akomodasi', 'Proses penyesuaian diri untuk meredakan pertentangan atau konflik.', 'Contoh: Mediasi yang dilakukan HRD saat ada perselisihan antar staf.')">
+                        <div class="box-header"><i class="fa-solid fa-scale-balanced"></i><h3>Akomodasi</h3></div>
+                        <p class="short-desc">Cara menyelesaikan konflik antar pihak.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 9: BENTUK ASOSIATIF (3) -->
+            <div class="slide">
+                <h2 class="slide-title">8. Asimilasi & Akulturasi</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Asimilasi', 'Penyatuan dua kebudayaan menjadi satu kebudayaan baru (kebudayaan asli hilang).', 'Dalam kantor: Peleburan budaya kerja dua perusahaan yang melakukan merger.')">
+                        <div class="box-header"><i class="fa-solid fa-dna"></i><h3>Asimilasi</h3></div>
+                        <p class="short-desc">Peleburan budaya hingga membentuk hal baru.</p>
+                    </div>
+                    <div class="interactive-box" onclick="openModal('Akulturasi', 'Perpaduan dua budaya tanpa menghilangkan ciri khas budaya aslinya.', 'Contoh: Penggunaan seragam batik (tradisional) dengan desain modern kantoran.')">
+                        <div class="box-header"><i class="fa-solid fa-wand-magic-sparkles"></i><h3>Akulturasi</h3></div>
+                        <p class="short-desc">Perpaduan budaya tanpa menghilangkan identitas asli.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 10: BENTUK DISOSIATIF (1) -->
+            <div class="slide">
+                <h2 class="slide-title">9. Disosiatif: Persaingan</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Kompetisi', 'Proses mencari kemenangan tanpa menggunakan kekerasan atau ancaman.', 'Contoh: Persaingan antar staf untuk mendapatkan predikat Karyawan Terbaik Bulan Ini.')">
+                        <div class="box-header"><i class="fa-solid fa-trophy"></i><h3>Kompetisi</h3></div>
+                        <p class="short-desc">Persaingan sehat untuk prestasi kerja.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 11: BENTUK DISOSIATIF (2) -->
+            <div class="slide">
+                <h2 class="slide-title">10. Disosiatif: Kontravensi</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Kontravensi', 'Sikap mental tersembunyi terhadap orang lain, ditandai dengan keraguan atau ketidaksukaan.', 'Contoh: Perasaan tidak setuju terhadap kebijakan baru pimpinan yang disimpan dalam hati.')">
+                        <div class="box-header"><i class="fa-solid fa-face-shush"></i><h3>Kontravensi</h3></div>
+                        <p class="short-desc">Penolakan atau ketidaksukaan yang tersembunyi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 12: BENTUK DISOSIATIF (3) -->
+            <div class="slide">
+                <h2 class="slide-title">11. Disosiatif: Konflik</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Pertentangan', 'Proses individu atau kelompok berusaha memenuhi tujuannya dengan jalan menentang pihak lawan disertai ancaman.', 'Contoh: Demonstrasi karyawan atau konflik terbuka antar serikat pekerja.')">
+                        <div class="box-header"><i class="fa-solid fa-triangle-exclamation"></i><h3>Konflik Sosial</h3></div>
+                        <p class="short-desc">Pertentangan terbuka yang harus dihindari/dikelola.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 13: KOMUNIKASI BISNIS -->
+            <div class="slide">
+                <h2 class="slide-title">12. Komunikasi Bisnis</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Verbal', 'Penyampaian pesan melalui kata-kata tertulis maupun lisan.', 'Contoh: Menulis email bisnis atau melakukan presentasi proyek.')">
+                        <div class="box-header"><i class="fa-solid fa-file-lines"></i><h3>Komunikasi Verbal</h3></div>
+                        <p class="short-desc">Bahasa lisan dan tulisan profesional.</p>
+                    </div>
+                    <div class="interactive-box" onclick="openModal('Non-Verbal', 'Penyampaian pesan melalui bahasa tubuh, ekspresi, dan penampilan.', 'Contoh: Menjaga postur tubuh yang tegak saat melayani pelanggan di front office.')">
+                        <div class="box-header"><i class="fa-solid fa-user-tie"></i><h3>Komunikasi Non-Verbal</h3></div>
+                        <p class="short-desc">Gesture, ekspresi, dan etika berbusana.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 14: ETIKA PROFESI -->
+            <div class="slide">
+                <h2 class="slide-title">13. Etika & Sopan Santun</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('5S', 'Senyum, Sapa, Salam, Sopan, dan Santun adalah fondasi layanan bisnis.', 'Resepsionis yang selalu tersenyum ramah memberikan citra positif bagi kantor.')">
+                        <div class="box-header"><i class="fa-solid fa-star"></i><h3>Budaya 5S</h3></div>
+                        <p class="short-desc">Kunci keberhasilan layanan di bidang MPLB.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 15: PENYELIDIKAN SOSIAL -->
+            <div class="slide">
+                <h2 class="slide-title">14. Penyelidikan Sederhana</h2>
+                <div class="menu-grid">
+                    <div class="interactive-box" onclick="openModal('Observasi', 'Metode pengumpulan data dengan mengamati langsung fenomena di lapangan.', 'Siswa mengamati cara interaksi di kantor kelurahan terdekat.')">
+                        <div class="box-header"><i class="fa-solid fa-magnifying-glass"></i><h3>Teknik Observasi</h3></div>
+                        <p class="short-desc">Melihat dan mencatat pola interaksi sosial.</p>
+                    </div>
+                    <div class="interactive-box" onclick="openModal('Analisis Masalah', 'Mengkaji temuan lapangan untuk menemukan solusi atas hambatan komunikasi.', 'Menemukan solusi agar tamu tidak bingung saat masuk kantor.')">
+                        <div class="box-header"><i class="fa-solid fa-brain"></i><h3>Analisis Masalah</h3></div>
+                        <p class="short-desc">Menganalisis hasil temuan di dunia kerja.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 16: TUGAS MANDIRI -->
+            <div class="slide">
+                <h2 class="slide-title">15. Proyek Akhir</h2>
+                <div class="list-materi">
+                    <h3 style="color: var(--primary); margin-bottom: 10px;">Instruksi Proyek:</h3>
+                    <ul>
+                        <li><strong>Observasi:</strong> Kunjungi satu instansi/bisnis (Bank, Kantor Desa, atau Toko).</li>
+                        <li><strong>Identifikasi:</strong> Catat jenis interaksi yang paling dominan (Asosiatif/Disosiatif).</li>
+                        <li><strong>Evaluasi:</strong> Apakah komunikasi bisnisnya sudah efektif?</li>
+                        <li><strong>Produk:</strong> Buat laporan singkat atau video dokumenter 2 menit.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SLIDE 17: PENUTUP -->
+            <div class="slide">
+                <div class="welcome-hero">
+                    <i class="fa-solid fa-graduation-cap" style="font-size: 4rem; color: var(--primary); margin-bottom: 20px;"></i>
+                    <h1>Materi Selesai!</h1>
+                    <p>Selamat, Anda telah menuntaskan seluruh modul Interaksi Sosial & Komunikasi Bisnis.</p>
+                    <button class="btn btn-next" onclick="goToSlide(0)" style="margin-top: 25px; max-width: 250px; flex: initial; padding: 15px 30px;">
+                        <i class="fa-solid fa-rotate-left"></i> MULAI DARI AWAL
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <div class="info-row">
+                <span id="page-indicator">HALAMAN 1 / 17</span>
+                <span>MPLB - MANAJEMEN PERKANTORAN</span>
+            </div>
+            <div class="nav-controls">
+                <button class="btn btn-prev" id="nav-prev" onclick="prevSlide()">
+                    <i class="fa-solid fa-chevron-left"></i> <span>KEMBALI</span>
+                </button>
+                
+                <button class="btn btn-home" id="nav-home" onclick="goToSlide(0)">
+                    <i class="fa-solid fa-house"></i> <span>BERANDA</span>
+                </button>
+
+                <button class="btn btn-next" id="nav-next" onclick="nextSlide()">
+                    <span>LANJUT</span> <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </footer>
+
+        <!-- MODAL -->
+        <div id="modal-overlay" onclick="closeModal()">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+                <div class="modal-inner">
+                    <h2 id="modal-header">Judul</h2>
+                    <div id="modal-desc">Deskripsi...</div>
+                    <div id="modal-example" class="example-tag">
+                        <strong>Contoh:</strong> <span id="example-text">...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const pageIndicator = document.getElementById('page-indicator');
+        const modal = document.getElementById('modal-overlay');
+        const stage = document.getElementById('slide-stage');
+
+        function updateSlide() {
+            slides.forEach((s, index) => {
+                s.classList.toggle('active', index === currentSlide);
+            });
+            
+            pageIndicator.innerText = `HALAMAN ${currentSlide + 1} / ${totalSlides}`;
+            stage.scrollTo(0, 0);
+
+            const btnPrev = document.getElementById('nav-prev');
+            const btnHome = document.getElementById('nav-home');
+            const btnNext = document.getElementById('nav-next');
+            const headerHome = document.getElementById('header-home');
+
+            // Kontrol Navigasi Beranda
+            if(currentSlide === 0) {
+                btnPrev.style.visibility = 'hidden';
+                btnHome.style.display = 'none';
+                headerHome.style.opacity = '0';
+                headerHome.style.pointerEvents = 'none';
+            } else {
+                btnPrev.style.visibility = 'visible';
+                btnHome.style.display = 'flex';
+                headerHome.style.opacity = '1';
+                headerHome.style.pointerEvents = 'auto';
+            }
+
+            // Kontrol Navigasi Terakhir
+            if(currentSlide === totalSlides - 1) {
+                btnNext.style.visibility = 'hidden';
+            } else {
+                btnNext.style.visibility = 'visible';
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(n) {
+            currentSlide = n;
+            updateSlide();
+        }
+
+        function openModal(title, description, example) {
+            document.getElementById('modal-header').innerText = title;
+            document.getElementById('modal-desc').innerText = description;
+            
+            const exBox = document.getElementById('modal-example');
+            if(example) {
+                exBox.style.display = 'block';
+                document.getElementById('example-text').innerText = example;
+            } else {
+                exBox.style.display = 'none';
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        // Gesture Support
+        let touchstartX = 0;
+        let touchendX = 0;
+        stage.addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; }, {passive: true});
+        stage.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            if (touchstartX - touchendX > 80) nextSlide();
+            if (touchendX - touchstartX > 80) prevSlide();
+        }, {passive: true});
+
+        // Keyboard
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "ArrowRight") nextSlide();
+            if (e.key === "ArrowLeft") prevSlide();
+            if (e.key === "Escape") closeModal();
+        });
+
+        updateSlide();
+    </script>
+</body>
+</html>
